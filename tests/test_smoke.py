@@ -69,3 +69,10 @@ def test_unit_ids_are_read_as_text(tmp_path):
     assert [(i["row_index"], i["message"]) for i in issues] == [(1, "Unit ID is required")]
     norm = pd.read_csv(tmp_path / "out" / "normalized_integrity_data.csv", dtype=str)
     assert norm["unit_id"][0] == "007"
+
+
+def test_impossible_calendar_date_is_reported():
+    # 2025 is not a leap year
+    for bad in ("2025-02-29", "2025-13-01"):
+        assert issues_of(**{"Last Inspection Date": bad}) == [("Last Inspection Date", "warn")]
+    assert issues_of(**{"Last Inspection Date": "2024-02-29"}) == []

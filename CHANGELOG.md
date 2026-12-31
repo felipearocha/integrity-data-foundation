@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Non-numeric cells such as `n/a` are reported instead of being dropped silently.
 - Quick-start installs the package.
 - Input cells are read as text: a blank Unit ID no longer turns the other unit ids into `984.0` errors, and leading zeros (`007`) are kept.
+- Impossible inspection dates such as `2025-02-30` are reported.
 
 ### Removed
 - Unused `IntegrityRecord` schema and the `pydantic` dependency.
