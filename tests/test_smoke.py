@@ -58,3 +58,21 @@ def test_blank_stays_blank_after_normalize():
 
 def test_non_numeric_cell_is_reported():
     assert issues_of(**{"Max LTCR (MPY)": "n/a"}) == [("Max LTCR (MPY)", "warn")]
+
+
+def test_unit_ids_are_read_as_text(tmp_path):
+    cols = list(CLEAN)
+    rows = [{**CLEAN, "Unit ID": "007"}, {**CLEAN, "Unit ID": ""}]
+    pd.DataFrame(rows, columns=cols).to_csv(tmp_path / "integrity_sample.csv", index=False)
+    run(tmp_path, tmp_path / "out")
+    issues = json.loads((tmp_path / "out" / "validation_issues.json").read_text(encoding="utf-8"))
+    assert [(i["row_index"], i["message"]) for i in issues] == [(1, "Unit ID is required")]
+    norm = pd.read_csv(tmp_path / "out" / "normalized_integrity_data.csv", dtype=str)
+    assert norm["unit_id"][0] == "007"
+
+
+def test_impossible_calendar_date_is_reported():
+    # 2025 is not a leap year
+    for bad in ("2025-02-29", "2025-13-01"):
+        assert issues_of(**{"Last Inspection Date": bad}) == [("Last Inspection Date", "warn")]
+    assert issues_of(**{"Last Inspection Date": "2024-02-29"}) == []

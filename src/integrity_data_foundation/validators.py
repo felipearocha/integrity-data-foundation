@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import date
 from typing import List, Any, Tuple
 
 import pandas as pd
@@ -75,6 +76,12 @@ def validate_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, List[ValidationI
         if d and not DATE_RE.match(d):
             issues.append(ValidationIssue(idx, "Last Inspection Date", "warn",
                                           "Expected date format YYYY-MM-DD", d))
+        elif d:
+            try:
+                date.fromisoformat(d)
+            except ValueError:
+                issues.append(ValidationIssue(idx, "Last Inspection Date", "warn",
+                                              "Not a calendar date", d))
 
         rr = _text(row.get("Risk Rank"))
         if rr and rr not in ALLOWED_RISK:
